@@ -1,0 +1,148 @@
+﻿@model GroceryStore.Models.Order
+@{
+    ViewData["Title"] = $"Order #{Model.OrderId}";
+
+    string Badge(string s) => s switch
+    {
+        "Processing" => "warning",
+        "Shipped" => "primary",
+        "Delivered" => "success",
+        "Cancelled" => "danger",
+        _ => "secondary"
+    };
+
+    var steps = new[] { "Processing", "Shipped", "Delivered" };
+    var currentIx = Array.IndexOf(steps, Model.Status);
+    if (currentIx < 0) currentIx = 0;
+
+    var orderTotal = Model.OrderItems.Sum(i => i.Quantity * i.PriceAtPurchase);
+    var canCancel = Model.Status == "Processing";
+}
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <h2 class="mb-0">Order <span class="text-muted">#@Model.OrderId</span></h2>
+        <span class="badge bg-@Badge(Model.Status) fs-6">@Model.Status</span>
+    </div>
+
+    <div class="d-flex gap-2">
+        @if (canCancel)
+        {
+            <form asp-action="Cancel"
+                  asp-route-id="@Model.OrderId"
+                  method="post"
+                  class="d-inline"
+                  onsubmit="return confirm('Cancel order #@Model.OrderId?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">Cancel</button>
+            </form>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">← Back to My Orders</a>
+        <button type="button" class="btn btn-outline-dark" onclick="window.print()">🖨 Print</button>
+    </div>
+</div>
+
+<ul class="list-unstyled d-flex align-items-center gap-3 mb-4">
+    @for (int i = 0; i < steps.Length; i++)
+    {
+        var done = i <= currentIx && Model.Status != "Cancelled";
+        <li class="d-flex align-items-center">
+            <span class="rounded-circle border me-2 @(done ? "bg-success" : "bg-light")"
+                  style="width:14px;height:14px;display:inline-block;border-width:2px !important;"></span>
+            <span class="small @(done ? "text-success fw-semibold" : "text-muted")">@steps[i]</span>
+            @if (i < steps.Length - 1)
+            {
+                <span class="mx-3" style="width:56px;height:2px;background:@(i < currentIx ? "#198754" : "#dee2e6");display:inline-block"></span>
+            }
+        </li>
+    }
+    @if (Model.Status == "Cancelled")
+    {
+        <li class="ms-2"><span class="badge bg-danger">Cancelled</span></li>
+    }
+</ul>
+
+<div class="row g-4">
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">Summary</div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Date:</strong> @Model.OrderDate.ToString("g")</p>
+                <p class="mb-2"><strong>Customer:</strong> @(Model.User?.FullName ?? Model.User?.Email ?? "—")</p>
+                <p class="mb-2"><strong>Status:</strong> @Model.Status</p>
+                <hr />
+                <p class="h5 mb-0"><strong>Total:</strong> @orderTotal.ToString("C")</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shipping + Items -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-success text-white">Shipping</div>
+            <div class="card-body">
+                <div style="white-space:pre-line">@Model.ShippingAddress</div>
+                @if (!string.IsNullOrWhiteSpace(Model.PaymentDetails))
+                {
+                    <div class="small text-muted mt-2">Payment: @Model.PaymentDetails</div>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">Items</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:64px"></th>
+                                <th>Product</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var i in Model.OrderItems)
+                            {
+                                var sub = i.Quantity * i.PriceAtPurchase;
+                                var img = string.IsNullOrWhiteSpace(i.Product?.ImageUrl)
+                                ? Url.Content("~/images/placeholder.png")
+                                : (i.Product!.ImageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                                ? i.Product.ImageUrl
+                                : Url.Content(i.Product.ImageUrl));
+                                <tr>
+                                    <td>
+                                        <img src="@img" class="rounded border"
+                                             style="width:48px;height:48px;object-fit:cover" alt="@i.Product?.Name" />
+                                    </td>
+                                    <td class="fw-semibold">@i.Product?.Name</td>
+                                    <td class="text-end">@i.Quantity</td>
+                                    <td class="text-end">@i.PriceAtPurchase.ToString("C")</td>
+                                    <td class="text-end">@sub.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="4" class="text-end">Total:</th>
+                                <th class="text-end">@orderTotal.ToString("C")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

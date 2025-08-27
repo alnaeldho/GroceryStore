@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Welcome to GroceryStore";
+    var hero = Url.Content("~/images/hero.jpg");   // put your image here
+}
+
+<div class="p-4 p-md-5 bg-light rounded-4 shadow-sm">
+    <div class="container-fluid text-center">
+
+        <!-- Hero image -->
+        <img src="@hero"
+             alt="Fresh groceries delivered to your door"
+             class="img-fluid rounded-4 shadow mb-4 w-100"
+             style="max-height: 420px; object-fit: cover;"
+             onerror="this.style.display='none'">
+        <!-- If the image is missing, it hides itself gracefully -->
+
+        <h1 class="display-5 fw-bold">Welcome to GroceryStore</h1>
+
+        <p class="lead mt-3 mx-auto" style="max-width: 800px;">
+            Your one-stop online shop for fresh groceries, beverages, and daily essentials.
+            Enjoy the convenience of shopping from home with our easy-to-use website.
+        </p>
+
+        <a asp-controller="Product" asp-action="Index" class="btn btn-success btn-lg px-4">
+            Shop Now
+        </a>
+    </div>
+</div>

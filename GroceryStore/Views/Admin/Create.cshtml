@@ -1,0 +1,112 @@
+﻿@model GroceryStore.Models.Product
+@using GroceryStore.Models
+
+@{
+    ViewData["Title"] = "Add Product";
+}
+
+<h2 class="mb-3">Add Product</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" novalidate class="mb-5">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <!-- Category -->
+    <div class="mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category"
+                class="form-select"
+                asp-items="Html.GetEnumSelectList<ProductCategory>()">
+            <option value="">-- Select category --</option>
+        </select>
+        <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="QuantityAvailable" class="form-label"></label>
+            <input asp-for="QuantityAvailable" class="form-control" />
+            <span asp-validation-for="QuantityAvailable" class="text-danger"></span>
+        </div>
+    </div>
+
+    <hr class="my-3" />
+
+    <div class="mb-3">
+        <label class="form-label">Upload image (JPG/PNG/WEBP/JFIF, max 5MB)</label>
+        <input type="file"
+               name="imageFile"
+               id="imageFile"
+               accept=".jpg,.jpeg,.png,.webp,.jfif,image/*"
+               class="form-control" />
+    </div>
+
+    <div class="mt-2">
+        <label class="form-label d-block">Preview</label>
+        <div class="border rounded p-2 d-inline-block bg-white">
+            <img id="imagePreview"
+                 src="@Url.Content("~/images/placeholder.png")"
+                 alt="Image preview"
+                 width="240" height="180"
+                 style="object-fit:cover;display:block;transition:none;animation:none;backface-visibility:hidden;"
+                 onerror="this.onerror=null;this.src='@Url.Content("~/images/placeholder.png")';" />
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-success">Add Product</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const input = document.getElementById('imageFile');
+            const preview = document.getElementById('imagePreview');
+            if (!input || !preview) return;
+
+            let currentUrl = null;
+
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+
+                const url = URL.createObjectURL(file);
+                const prev = currentUrl;
+                currentUrl = url;
+
+                
+                const tmp = new Image();
+                tmp.onload = () => {
+                    preview.src = url;         
+                    if (prev) URL.revokeObjectURL(prev); 
+                };
+                tmp.src = url;
+            });
+
+            
+            window.addEventListener('beforeunload', () => {
+                if (currentUrl) URL.revokeObjectURL(currentUrl);
+            });
+        })();
+    </script>
+}

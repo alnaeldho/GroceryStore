@@ -1,0 +1,38 @@
+﻿@model IEnumerable<GroceryStore.Models.AdminUserVm>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<h2>Manage Users</h2>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No users found.</div>
+}
+else
+{
+    <table class="table table-bordered align-middle">
+        <thead class="table-success">
+            <tr>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Roles</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@(string.IsNullOrWhiteSpace(u.FullName) ? "—" : u.FullName)</td>
+                    <td>@u.Email</td>
+                    <td>@(u.Roles.Any() ? string.Join(", ", u.Roles) : "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

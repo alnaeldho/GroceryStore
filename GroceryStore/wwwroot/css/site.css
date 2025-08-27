@@ -1,0 +1,549 @@
+/* ---------- Base sizing ---------- */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+/* ---------- Focus ring ---------- */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
+.form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem #fff, 0 0 0 0.25rem #198754;
+}
+
+/* ---------- Page height + footer spacing ---------- */
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+}
+
+/* Use a CSS var so we can adjust for mobile */
+:root {
+    --footer-height: 56px;
+}
+
+/* Keep content clear of fixed footer */
+.app-main {
+    padding-bottom: var(--footer-height);
+}
+
+
+
+/* Fixed footer */
+.app-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    min-height: var(--footer-height);
+    z-index: 1030;
+}
+
+/* ---------- Cards / product grid ---------- */
+.product-card {
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+    .product-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,.08);
+    }
+
+.product-thumb img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+}
+
+/* Clamp long text to 2 lines */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------- Nice elevated cards ---------- */
+.card-neo {
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 8px 18px rgba(0,0,0,.05);
+}
+
+.section-title {
+    background: linear-gradient(135deg, #198754, #2ea56d);
+    color: #fff;
+    font-weight: 600;
+    border-top-left-radius: 1rem !important;
+    border-top-right-radius: 1rem !important;
+}
+
+/* ---------- Order status steps ---------- */
+.order-steps .step-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #86c5a9;
+    background: #fff;
+    display: inline-block;
+}
+
+    .order-steps .step-dot.done {
+        background: #198754;
+        border-color: #198754;
+    }
+
+.order-steps .step-line {
+    width: 64px;
+    height: 2px;
+    background: #e3efe9;
+    display: inline-block;
+}
+
+    .order-steps .step-line.done {
+        background: #198754;
+    }
+
+/* ---------- Image preview (no animation to avoid flicker) ---------- */
+#imagePreview {
+    transition: none;
+}
+
+.footer-compact .container {
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+}
+
+.footer-compact .row {
+    row-gap: .5rem !important;
+}
+
+.footer-compact h5 {
+    font-size: 1.1rem;
+    margin-bottom: .4rem
+}
+
+.footer-compact h6 {
+    font-size: .95rem;
+    margin-bottom: .35rem
+}
+
+.footer-compact p {
+    margin-bottom: .35rem
+}
+
+.footer-compact ul {
+    margin-bottom: .5rem
+}
+
+.footer-compact .footer-badge {
+    width: 30px;
+    height: 30px
+}
+
+.footer-compact .small, .footer-compact .footer-muted {
+    font-size: .9rem
+}
+
+.footer-compact hr {
+    margin: .75rem 0;
+    opacity: .2
+}
+
+/* ======== Attractive, compact, equal-width footer ======== */
+.footer-lean {
+    background: linear-gradient(180deg,#198754,#187e51);
+}
+
+    .footer-lean .container {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+    }
+
+/* Equal columns with consistent gaps */
+.footer-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr; /* stack on mobile */
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .footer-grid { /* three equal columns on lg+ */
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}
+
+/* Headings & lists */
+.footer-head {
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: .4rem;
+}
+
+.footer-list li + li { /* equal vertical spacing between links */
+    margin-top: .3rem;
+}
+
+/* Links */
+.footer-link {
+    color: rgba(255,255,255,.92);
+    text-decoration: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding-right: .25rem;
+}
+
+    .footer-link:hover {
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .footer-link::after { /* subtle chevron animation on hover */
+        content: "›";
+        opacity: 0;
+        transform: translateX(-2px);
+        transition: transform .18s ease, opacity .18s ease;
+    }
+
+    .footer-link:hover::after {
+        opacity: 1;
+        transform: translateX(2px);
+    }
+
+.footer-muted {
+    color: rgba(255,255,255,.85) !important;
+}
+
+.footer-rule {
+    margin: .75rem 0;
+    opacity: .2;
+}
+
+/* Social icons */
+.footer-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    transition: transform .15s ease, background .15s ease;
+}
+
+    .footer-badge:hover {
+        background: rgba(255,255,255,.24);
+        transform: translateY(-2px);
+    }
+
+.navbar-fancy {
+    background: linear-gradient(135deg,#1e9a64,#178a55);
+    box-shadow: 0 6px 20px rgba(0,0,0,.15);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    min-height: 58px;
+}
+
+    .navbar-fancy .navbar-brand {
+        font-weight: 700;
+        letter-spacing: .2px;
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .4rem 0;
+    }
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.2);
+    backdrop-filter: blur(2px);
+}
+
+/* links + animated underline */
+.navbar-fancy .nav-link {
+    color: rgba(255,255,255,.93) !important;
+    padding: .55rem .85rem;
+    position: relative;
+    transition: color .18s ease;
+}
+
+    .navbar-fancy .nav-link:hover {
+        color: #fff !important;
+    }
+
+    .navbar-fancy .nav-link::after {
+        content: "";
+        position: absolute;
+        left: .85rem;
+        right: .85rem;
+        bottom: .25rem;
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(255,255,255,.95);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .22s ease;
+    }
+    /* active highlight (works if you set class="active" or aria-current="page") */
+    .navbar-fancy .nav-link.active,
+    .navbar-fancy .nav-link[aria-current="page"] {
+        color: #fff !important;
+    }
+
+        .navbar-fancy .nav-link.active::after,
+        .navbar-fancy .nav-link[aria-current="page"]::after,
+        .navbar-fancy .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+    /* icons spacing in links */
+    .navbar-fancy .nav-link .bi {
+        margin-right: .35rem;
+    }
+
+/* toggler & dropdown polish */
+.navbar-fancy .navbar-toggler {
+    border-color: rgba(255,255,255,.55);
+}
+
+    .navbar-fancy .navbar-toggler:focus {
+        box-shadow: 0 0 0 .15rem rgba(255,255,255,.35);
+    }
+
+.navbar-fancy .dropdown-menu {
+    --bs-dropdown-link-hover-bg: #eaf5ef;
+    --bs-dropdown-link-active-bg: #d9efe6;
+    border: 0;
+    border-radius: .6rem;
+    box-shadow: 0 10px 24px rgba(0,0,0,.18);
+}
+
+/* auth buttons */
+.btn-ghost-light {
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.6);
+    background: transparent;
+}
+
+    .btn-ghost-light:hover {
+        background: rgba(255,255,255,.16);
+        color: #fff;
+    }
+
+.nav-cta {
+    background: #fff;
+    color: #166f4a;
+    border: none;
+}
+
+    .nav-cta:hover {
+        background: #f8f9fa;
+        color: #145f3e;
+    }
+
+/* compact search pill (wrap form with class="search-pill") */
+.search-pill .input-group {
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.search-pill .form-control {
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.2);
+    color: #fff;
+}
+
+    .search-pill .form-control::placeholder {
+        color: rgba(255,255,255,.9);
+    }
+
+.search-pill .input-group-text {
+    background: transparent;
+    border: none;
+    color: #fff;
+}
+
+.footer-link {
+    color: rgba(255,255,255,.92);
+    text-decoration: none
+}
+
+.footer-link:hover {
+    color: #fff;
+    text-decoration: underline
+}
+
+.footer-muted {
+    color: rgba(255,255,255,.85) !important
+}
+
+.footer-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12)
+}
+
+.footer-lean .container {
+    padding-top: .85rem !important;
+    padding-bottom: .85rem !important
+}
+
+.footer-lean .row {
+    row-gap: .35rem !important
+}
+
+.footer-lean h5 {
+    font-size: 1.05rem;
+    margin-bottom: .35rem
+}
+
+.footer-lean h6 {
+    font-size: .95rem;
+    margin-bottom: .25rem;
+    text-transform: uppercase
+}
+
+.footer-lean p {
+    margin-bottom: .3rem
+}
+
+.footer-lean ul {
+    margin-bottom: .4rem
+}
+
+.footer-lean .small, .footer-lean .footer-muted {
+    font-size: .92rem
+}
+
+.footer-lean hr {
+    margin: .6rem 0;
+    opacity: .2
+}
+
+/* --- make sure page can push footer to bottom --- */
+body {
+    min-height: 100vh
+}
+
+
+/* responsive spacing tweaks */
+@media (max-width: 991.98px) {
+    .navbar-fancy .nav-link {
+        padding: .5rem .7rem;
+    }
+
+    .search-pill {
+        display: none;
+    }
+    /* hide desktop search on small screens */
+}
+
+
+/* ---------- Print: don't pin the footer ---------- */
+@media print {
+    .app-footer {
+        position: static !important;
+    }
+
+    .app-main {
+        padding-bottom: 0 !important;
+    }
+}
+
+/* ===================================================================
+   RESPONSIVE ENHANCEMENTS
+   =================================================================== */
+
+/* Medium and down: slightly tighten paddings */
+@media (max-width: 991.98px) {
+    .product-card .p-3 {
+        padding: .85rem !important;
+    }
+}
+
+/* Small screens: stack filter controls, shrink paddings, and
+   ensure content never hides behind the fixed footer */
+@media (max-width: 575.98px) {
+    /* Increase footer height on mobile (touch targets) */
+    :root {
+        --footer-height: 64px;
+    }
+
+    /* Stack GET filter rows (category + search) */
+    form[method="get"] .col-auto {
+        width: 100% !important;
+    }
+
+    form[method="get"] .form-select,
+    form[method="get"] .form-control,
+    form[method="get"] .input-group,
+    form[method="get"] .btn,
+    form[method="get"] .btn-link {
+        width: 100%;
+    }
+
+    /* Quantity controls a bit narrower */
+    .add-to-cart-form .qty-input {
+        width: 60px !important;
+    }
+
+    .add-to-cart-form .qty-btn {
+        padding: .25rem .5rem;
+    }
+
+    /* Table readability (lighter density) */
+    .table {
+        font-size: .95rem;
+    }
+
+        .table th, .table td {
+            padding: .5rem;
+        }
+
+    /* Status steps compact */
+    .order-steps .step-line {
+        width: 40px;
+    }
+
+    .order-steps .step-dot {
+        width: 12px;
+        height: 12px;
+    }
+
+    /* Card spacing */
+    .product-card .h5 {
+        font-size: 1rem;
+    }
+}
+
+/* Extra small screens: tighter typography and gutters */
+@media (max-width: 400px) {
+    .product-card .p-3 {
+        padding: .65rem !important;
+    }
+
+    .add-to-cart-form .qty-input {
+        width: 54px !important;
+    }
+}

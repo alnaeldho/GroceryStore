@@ -1,0 +1,75 @@
+﻿@model IEnumerable<GroceryStore.Models.Order>
+@{
+    ViewData["Title"] = "Orders";
+    var statuses = new[] { "Processing", "Shipped", "Delivered", "Cancelled" };
+    string sel = ViewBag.SelectedStatus as string ?? "";
+
+    string StatusBadge(string s) => s switch
+    {
+        "Processing" => "warning",
+        "Shipped" => "primary",
+        "Delivered" => "success",
+        "Cancelled" => "danger",
+        _ => "secondary"
+    };
+}
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h2 class="mb-0">Orders</h2>
+
+    <form method="get" class="d-flex gap-2">
+        <select name="status" class="form-select" style="max-width:220px">
+            <option value="">All statuses</option>
+            @foreach (var s in statuses)
+            {
+                <option value="@s" selected="@(s == sel)">@s</option>
+            }
+        </select>
+        <button class="btn btn-outline-success" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No orders found.</div>
+}
+else
+{
+    <div class="card card-neo">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th class="text-end">Items</th>
+                        <th class="text-end">Total</th>
+                        <th>Status</th>
+                        <th style="width:120px">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        var total = o.OrderItems.Sum(i => i.Quantity * i.PriceAtPurchase);
+                        <tr>
+                            <td class="fw-semibold">@o.OrderId</td>
+                            <td>@o.OrderDate.ToString("g")</td>
+                            <td>@(o.User?.FullName ?? o.User?.Email ?? "—")</td>
+                            <td class="text-end">@o.OrderItems.Sum(i => i.Quantity)</td>
+                            <td class="text-end">@total.ToString("C")</td>
+                            <td>
+                                <span class="badge bg-@StatusBadge(o.Status)">@o.Status</span>
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@o.OrderId">Details</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

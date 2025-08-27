@@ -1,0 +1,211 @@
+﻿@model GroceryStore.Models.CheckoutViewModel
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Checkout";
+
+   
+    var items = Model?.CartItems?.Where(i => i != null && i.Product != null)
+                ?? Enumerable.Empty<GroceryStore.Models.CartItem>();
+
+    var hasItems = items.Any();
+    decimal subtotal = hasItems ? items.Sum(i => i.Product!.Price * i.Quantity) : 0m;
+    decimal shipping = 0m; 
+    decimal total = subtotal + shipping;
+}
+
+<h2 class="mb-4">Checkout</h2>
+
+@if (!hasItems)
+{
+    <div class="alert alert-info">
+        Your cart is empty. <a asp-controller="Product" asp-action="Index">Shop now</a>.
+    </div>
+}
+else
+{
+    <form asp-action="Index" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">Shipping Information</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="ShippingFullName" class="form-label"></label>
+                            <input asp-for="ShippingFullName" class="form-control" />
+                            <span asp-validation-for="ShippingFullName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address1" class="form-label"></label>
+                            <input asp-for="Address1" class="form-control" />
+                            <span asp-validation-for="Address1" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address2" class="form-label"></label>
+                            <input asp-for="Address2" class="form-control" />
+                            <span asp-validation-for="Address2" class="text-danger"></span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="City" class="form-label"></label>
+                                <input asp-for="City" class="form-control" />
+                                <span asp-validation-for="City" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="State" class="form-label"></label>
+                                <input asp-for="State" class="form-control" />
+                                <span asp-validation-for="State" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-0">
+                            <div class="col-md-6">
+                                <label asp-for="PostalCode" class="form-label"></label>
+                                <input asp-for="PostalCode" class="form-control" />
+                                <span asp-validation-for="PostalCode" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Country" class="form-label"></label>
+                                <input asp-for="Country" class="form-control" />
+                                <span asp-validation-for="Country" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">Payment Information</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="CardName" class="form-label"></label>
+                            <input asp-for="CardName" class="form-control" />
+                            <span asp-validation-for="CardName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CardNumber" class="form-label"></label>
+                            <input asp-for="CardNumber"
+                                   class="form-control"
+                                   inputmode="numeric"
+                                   autocomplete="cc-number"
+                                   placeholder="123456789012"
+                                   minlength="12" maxlength="12"
+                                   pattern="\d{12}"
+                                   aria-describedby="CardNumberHelp" />
+                            <div id="CardNumberHelp" class="form-text">Exactly 12 digits, numbers only.</div>
+                            <span asp-validation-for="CardNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="ExpMonth" class="form-label"></label>
+                                <input asp-for="ExpMonth" class="form-control" placeholder="MM" min="1" max="12" />
+                                <span asp-validation-for="ExpMonth" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="ExpYear" class="form-label"></label>
+                                <input asp-for="ExpYear" class="form-control" placeholder="YYYY" />
+                                <span asp-validation-for="ExpYear" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="Cvc" class="form-label"></label>
+                                <input asp-for="Cvc"
+                                       class="form-control"
+                                       inputmode="numeric"
+                                       autocomplete="cc-csc"
+                                       placeholder="123"
+                                       minlength="3" maxlength="3"
+                                       pattern="\d{3}"
+                                       aria-describedby="CvcHelp" />
+                                <div id="CvcHelp" class="form-text">Exactly 3 digits.</div>
+                                <span asp-validation-for="Cvc" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <small class="text-muted d-block mt-2">
+                            We don’t store your full card number or CVC—only a masked summary for your order record.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header bg-success text-white">Order Summary</div>
+                    <div class="card-body">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var i in items)
+                                {
+                                    <tr>
+                                        <td>@i.Product!.Name</td>
+                                        <td class="text-end">@i.Quantity</td>
+                                        <td class="text-end">@((i.Product!.Price * i.Quantity).ToString("C"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2" class="text-end">Subtotal:</th>
+                                    <th class="text-end">@subtotal.ToString("C")</th>
+                                </tr>
+                                <tr>
+                                    <th colspan="2" class="text-end">Shipping:</th>
+                                    <th class="text-end">@shipping.ToString("C")</th>
+                                </tr>
+                                <tr>
+                                    <th colspan="2" class="text-end">Total:</th>
+                                    <th class="text-end">@total.ToString("C")</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <button type="submit" class="btn btn-success w-100 mt-3">Place Order</button>
+                        <a asp-controller="Product" asp-action="Cart" class="btn btn-outline-secondary w-100 mt-2">Back to Cart</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        
+        (function() {
+            const card = document.querySelector('[name="CardNumber"]');
+            const cvc  = document.querySelector('[name="Cvc"]');
+
+            if (card) {
+                card.addEventListener('input', () => {
+                    card.value = card.value.replace(/\D/g, '').slice(0, 12); 
+                });
+            }
+            if (cvc) {
+                cvc.addEventListener('input', () => {
+                    cvc.value = cvc.value.replace(/\D/g, '').slice(0, 3); 
+                });
+            }
+        })();
+    </script>
+}

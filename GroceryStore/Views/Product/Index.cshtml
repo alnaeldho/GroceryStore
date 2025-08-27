@@ -1,0 +1,149 @@
+﻿@model IEnumerable<GroceryStore.Models.Product>
+@using GroceryStore.Models
+
+@{
+    ViewData["Title"] = "Products";
+
+    var selectedCategory = (ViewBag.SelectedCategory as string) ?? string.Empty;
+    var searchTerm = (ViewBag.SearchTerm as string) ?? string.Empty;
+
+   
+    var categoryItems = Html.GetEnumSelectList<ProductCategory>();
+}
+
+@if (TempData["Error"] is string err)
+{
+     <div class="alert alert-danger">@err</div>
+}
+@if (TempData["Success"] is string ok)
+{
+     <div class="alert alert-success">@ok</div>
+}
+
+<form class="row g-2 align-items-center mb-3" method="get" asp-action="Index" asp-controller="Product">
+    
+    <div class="col-auto">
+        <select class="form-select" name="category" aria-label="Filter by category" onchange="this.form.submit()">
+            @if (string.IsNullOrEmpty(selectedCategory))
+            {
+                <option value="" selected>All categories</option>
+            }
+            else
+            {
+                <option value="">All categories</option>
+            }
+
+            @foreach (var it in categoryItems)
+            {
+                var val = it.Value ?? "";
+                var text = it.Text ?? val;
+
+                if (string.Equals(val, selectedCategory, StringComparison.OrdinalIgnoreCase))
+                {
+                    <option value="@val" selected>@text</option>
+                }
+                else
+                {
+                    <option value="@val">@text</option>
+                }
+            }
+        </select>
+    </div>
+
+    <!-- Search -->
+    <div class="col-auto">
+        <div class="position-relative">
+            <input class="form-control pe-5" type="search" name="q" value="@searchTerm"
+                   placeholder="Search products..." aria-label="Search products" />
+            <button type="submit" class="btn position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent" title="Search">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.868-3.834zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Clear -->
+    <div class="col-auto">
+        <a asp-action="Index" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info mb-0">No products found.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            var img = string.IsNullOrWhiteSpace(p.ImageUrl)
+            ? Url.Content("~/images/placeholder.png")
+            : (p.ImageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? p.ImageUrl
+            : Url.Content(p.ImageUrl));
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="product-card h-100 d-flex flex-column border rounded-3 shadow-sm">
+                    <div class="ratio ratio-4x3 product-thumb">
+                        <img src="@img" alt="@p.Name" class="img-fluid rounded-top" />
+                    </div>
+
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div class="small fw-semibold @(p.QuantityAvailable > 0 ? "text-success" : "text-danger")">
+                                @(p.QuantityAvailable > 0 ? "In Stock" : "Out of Stock")
+                            </div>
+                            <span class="badge text-bg-light border">@p.Category</span>
+                        </div>
+
+                        <h5 class="mb-1">@p.Name</h5>
+                        <div class="text-muted small mb-2">@p.Description</div>
+
+                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                            <div class="h5 mb-0">@p.Price.ToString("C")</div>
+                        </div>
+
+                        <div class="mt-auto">
+                            <form asp-action="AddToCart" method="post" class="add-to-cart-form" data-stock="@p.QuantityAvailable">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@p.ProductId" />
+                                <div class="d-flex align-items-center mb-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm qty-btn" data-delta="-1">–</button>
+                                    <input type="number" class="form-control text-center mx-2 qty-input"
+                                           name="quantity" value="1" min="1" max="@p.QuantityAvailable" style="width: 70px;"
+                                    @(p.QuantityAvailable == 0 ? "disabled" : null) />
+                                    <button type="button" class="btn btn-outline-secondary btn-sm qty-btn" data-delta="1">+</button>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100" @(p.QuantityAvailable == 0 ? "disabled" : null)>
+                                    Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.add-to-cart-form').forEach(form => {
+            const input = form.querySelector('.qty-input');
+            const max = parseInt(input?.getAttribute('max') || '99');
+            const min = parseInt(input?.getAttribute('min') || '1');
+            form.querySelectorAll('.qty-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    let v = parseInt(input.value || '1');
+                    const delta = parseInt(btn.getAttribute('data-delta'));
+                    v = isNaN(v) ? 1 : v + delta;
+                    if (v < min) v = min;
+                    if (v > max) v = max;
+                    input.value = v;
+                });
+            });
+        });
+    </script>
+}

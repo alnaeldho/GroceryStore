@@ -1,0 +1,62 @@
+﻿@model GroceryStore.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+
+<div class="vh-100 d-flex justify-content-center align-items-center bg-light">
+    <div class="card shadow-lg p-4" style="width: 400px; border-radius: 15px;">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary">
+                <i class="bi bi-box-arrow-in-right"></i> Welcome Back
+            </h2>
+            <p class="text-muted">Log in to access your account</p>
+        </div>
+
+        <form asp-action="Login" method="post" asp-controller="Account">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                    <input asp-for="Password" class="form-control form-control-lg" type="password" placeholder="Enter your password" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <!-- Remember Me -->
+            <div class="mb-3 form-check">
+                <input asp-for="RememberMe" class="form-check-input" id="rememberMeCheck" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+
+            <!-- Login Button -->
+            <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">
+                <i class="bi bi-box-arrow-in-right"></i> Log In
+            </button>
+
+            <!-- Register Link -->
+            <div class="text-center mt-3">
+                <span class="text-muted">Don't have an account?</span>
+                <a asp-controller="Account" asp-action="Register" class="fw-semibold"> Register here</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

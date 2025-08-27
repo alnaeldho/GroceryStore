@@ -1,0 +1,217 @@
+﻿@model GroceryStore.Models.Order
+
+@{
+    ViewData["Title"] = $"Order #{Model.OrderId}";
+    var total = Model.OrderItems.Sum(i => i.Quantity * i.PriceAtPurchase);
+
+    string StatusBadge(string s) => s switch
+    {
+        "Processing" => "warning",
+        "Shipped" => "primary",
+        "Delivered" => "success",
+        "Cancelled" => "danger",
+        _ => "secondary"
+    };
+
+    var steps = new[] { "Processing", "Shipped", "Delivered" };
+    int currentStep = steps.ToList().IndexOf(Model.Status);
+    if (currentStep < 0) currentStep = 0;
+
+    // lock UI if cancelled by user
+    var locked = Model.IsCancelledByUser;
+    var options = new[] { "Processing", "Shipped", "Delivered", "Cancelled" };
+}
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger shadow-sm rounded-3">@err</div>
+}
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success shadow-sm rounded-3">@ok</div>
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <h2 class="mb-0">Order <span class="text-muted">#@Model.OrderId</span></h2>
+        <span class="badge bg-@StatusBadge(Model.Status) fs-6">@Model.Status</span>
+        @if (locked)
+        {
+            <span class="badge text-bg-dark">Cancelled by customer</span>
+        }
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-controller="AdminOrders" asp-action="Index" class="btn btn-outline-secondary">← Back to Orders</a>
+        <button type="button" class="btn btn-outline-dark" onclick="window.print()">🖨 Print</button>
+    </div>
+</div>
+
+<!-- STATUS TRACKER -->
+<ul class="order-steps list-unstyled d-flex align-items-center gap-3 mb-4">
+    @for (var i = 0; i < steps.Length; i++)
+    {
+        var done = i <= currentStep && Model.Status != "Cancelled";
+        <li class="step d-flex align-items-center">
+            <span class="step-dot @(done ? "done" : "")"></span>
+            <span class="ms-2 me-3 small @(done ? "text-success fw-semibold" : "text-muted")">@steps[i]</span>
+            @if (i < steps.Length - 1)
+            {
+                <span class="step-line @(i < currentStep ? "done" : "")"></span>
+            }
+        </li>
+    }
+    @if (Model.Status == "Cancelled")
+    {
+        <li class="ms-2"><span class="badge bg-danger">Cancelled</span></li>
+    }
+</ul>
+
+<div class="row g-4 mb-5">
+    <!-- LEFT: Summary + Update Status -->
+    <div class="col-lg-4">
+        <!-- Summary -->
+        <div class="card card-neo mb-3">
+            <div class="card-header section-title">Summary</div>
+            <div class="card-body py-3">
+                <p class="mb-2"><strong>Date:</strong> @Model.OrderDate.ToString("g")</p>
+                <p class="mb-2"><strong>Customer:</strong> @(Model.User?.FullName ?? Model.User?.Email ?? "—")</p>
+                <p class="mb-2"><strong>Status:</strong> @Model.Status</p>
+                @if (locked)
+                {
+                    <div class="small text-danger mt-1">Status locked: cancelled by customer.</div>
+                }
+                <hr class="my-3" />
+                <p class="h5 mb-0"><strong>Total:</strong> @total.ToString("C")</p>
+            </div>
+        </div>
+
+        <!-- Update Status -->
+        <div class="card card-neo mb-5">
+            <div class="card-header section-title">Update Status</div>
+            <div class="card-body">
+                @if (locked)
+                {
+                    <div class="alert alert-warning py-2 px-3 mb-3">
+                        This order was cancelled by the customer. You can’t change its status.
+                    </div>
+                }
+
+                <form asp-action="UpdateStatus" method="post" class="row g-2 align-items-center">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.OrderId" />
+                    <div class="col-8">
+                        @if (locked)
+                        {
+                            <select name="status" class="form-select" disabled>
+                                @foreach (var s in options)
+                                {
+                                    if (Model.Status == s)
+                                    {
+                                        <option value="@s" selected>@s</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@s">@s</option>
+                                    }
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <select name="status" class="form-select">
+                                @foreach (var s in options)
+                                {
+                                    if (Model.Status == s)
+                                    {
+                                        <option value="@s" selected>@s</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@s">@s</option>
+                                    }
+                                }
+                            </select>
+                        }
+                    </div>
+                    <div class="col-4 text-end">
+                        @if (locked)
+                        {
+                            <button class="btn btn-primary w-100" type="submit" disabled>Save</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-primary w-100" type="submit">Save</button>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Shipping + Items -->
+    <div class="col-lg-8">
+        <div class="card card-neo mb-3">
+            <div class="card-header section-title">Shipping</div>
+            <div class="card-body">
+                <div class="mb-2" style="white-space:pre-line">@Model.ShippingAddress</div>
+                @if (!string.IsNullOrWhiteSpace(Model.PaymentDetails))
+                {
+                    <div class="small text-muted">Payment: @Model.PaymentDetails</div>
+                }
+            </div>
+        </div>
+
+        <div class="card card-neo">
+            <div class="card-header section-title">Items</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:64px"></th>
+                                <th>Product</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var i in Model.OrderItems)
+                            {
+                                var sub = i.Quantity * i.PriceAtPurchase;
+                                var img = string.IsNullOrWhiteSpace(i.Product?.ImageUrl)
+                                ? Url.Content("~/images/placeholder.png")
+                                : i.Product!.ImageUrl;
+                                <tr>
+                                    <td>
+                                        <img src="@img" class="rounded border" style="width:48px;height:48px;object-fit:cover" alt="@i.Product?.Name" />
+                                    </td>
+                                    <td class="fw-semibold">@i.Product?.Name</td>
+                                    <td class="text-end">@i.Quantity</td>
+                                    <td class="text-end">@i.PriceAtPurchase.ToString("C")</td>
+                                    <td class="text-end">@sub.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="4" class="text-end">Total:</th>
+                                <th class="text-end">@total.ToString("C")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+       
+        document.querySelectorAll('.navbar .nav-link').forEach(l => {
+            if (l.getAttribute('href')?.includes('/AdminOrders')) l.classList.add('active');
+        });
+    </script>
+}
